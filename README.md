@@ -2,6 +2,8 @@
 
 ## English
 
+**Live site** · [speedometer.mulixuan0303.workers.dev](https://speedometer.mulixuan0303.workers.dev/)
+
 A mobile web speedometer built with TypeScript, Vite and the browser
 [Geolocation API](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API).
 The shipped app needs no server-side code or external map service.
@@ -111,6 +113,8 @@ and imperial units, trip distance, duration, top speed and privacy controls.
 ---
 
 ## 中文
+
+**在线访问** · [speedometer.mulixuan0303.workers.dev](https://speedometer.mulixuan0303.workers.dev/)
 
 这是一个使用 TypeScript、Vite 和浏览器
 [Geolocation API](https://developer.mozilla.org/zh-CN/docs/Web/API/Geolocation_API)
