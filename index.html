@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090a0c" />
+    <meta name="description" content="A mobile speedometer for speed, distance and trip time using your device's location." />
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="preload" as="font" type="font/woff" href="./digits-sport.woff" crossorigin />
+    <link rel="preload" as="font" type="font/woff" href="./digits-text.woff" crossorigin />
+    <link rel="stylesheet" href="./src/style.css" />
+    <title>Speedometer</title>
+  </head>
+  <body data-phase="idle" data-active="false">
+    <header>
+      <h1><img src="./mark.svg" width="32" height="20" alt="" /><span>Speedometer</span></h1>
+      <div class="units" role="group" aria-label="Speed unit">
+        <button type="button" id="metric" aria-pressed="true">km/h</button>
+        <button type="button" id="imperial" aria-pressed="false">mph</button>
+      </div>
+    </header>
+    <main>
+      <section class="instrument" aria-label="Current speed">
+        <div class="dial">
+          <svg id="gauge" viewBox="0 0 420 420" aria-hidden="true">
+            <defs>
+              <linearGradient id="edge" x1="0" y1="0" x2=".15" y2="1">
+                <stop stop-color="#69717a"/><stop offset=".22" stop-color="#333942"/>
+                <stop offset=".56" stop-color="#16191e"/><stop offset=".84" stop-color="#393d43"/>
+                <stop offset="1" stop-color="#17191d"/>
+              </linearGradient>
+              <radialGradient id="face" cx=".5" cy=".37" r=".64">
+                <stop stop-color="#1f232a"/><stop offset=".67" stop-color="#101216"/>
+                <stop offset="1" stop-color="#07080a"/>
+              </radialGradient>
+              <radialGradient id="band">
+                <stop offset=".6" stop-color="#07080a"/><stop offset=".97" stop-color="#22262d"/>
+                <stop offset="1" stop-color="#16191e"/>
+              </radialGradient>
+              <linearGradient id="needle" x2="0" y2="1">
+                <stop stop-color="#fffbd5"/><stop offset=".28" stop-color="#ffde24"/>
+                <stop offset="1" stop-color="#ffba00"/>
+              </linearGradient>
+              <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r=".7" fill="#9199a5" opacity=".13"/>
+              </pattern>
+            </defs>
+            <circle cx="210" cy="210" r="204" stroke="url(#edge)" stroke-width="1.4" fill="#0f1114"/>
+            <circle cx="210" cy="210" r="199" stroke="#08090b" stroke-width="5" fill="url(#band)"/>
+            <circle cx="210" cy="210" r="197" stroke="url(#edge)" fill="none"/>
+            <circle cx="210" cy="210" r="166" fill="url(#face)" stroke="#090a0d"/>
+            <circle cx="210" cy="210" r="123" stroke="url(#edge)" stroke-opacity=".55" fill="url(#grain)"/>
+            <path id="track" stroke="#40454d"/>
+            <path id="upper" stroke="#ff4838"/>
+            <path id="progress" pathLength="1" stroke-dasharray="1"/>
+            <g id="ticks"></g>
+            <g id="pointer">
+              <path d="M201 10H219L212 42H208Z" fill="url(#needle)"/>
+              <path d="M198 10H222" stroke="#fff7cb" stroke-width="2"/>
+            </g>
+            <g id="labels"></g>
+          </svg>
+          <div id="status" role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 3a10 10 0 0 1 10 10M11 7a6 6 0 0 1 6 6M11 11l-3 3M4.9 7.2l11.9 11.9A8.5 8.5 0 0 1 4.9 7.2ZM5 19l-2 2"/>
+            </svg>
+            <span id="signal">Standby</span>
+          </div>
+          <div id="reading" role="img" aria-label="Speedometer idle">
+            <span id="speed">0</span>
+            <span id="current-unit">km/h</span>
+          </div>
+        </div>
+      </section>
+      <section class="trip" aria-label="Trip">
+        <dl>
+          <div>
+            <dt>Distance</dt>
+            <dd><span id="distance">0.00</span> <small id="distance-unit">km</small></dd>
+          </div>
+          <div>
+            <dt>Duration</dt>
+            <dd id="duration">00:00:00</dd>
+          </div>
+          <div>
+            <dt>Top speed</dt>
+            <dd><span id="peak">0</span> <small id="peak-unit">km/h</small></dd>
+          </div>
+        </dl>
+        <div class="controls">
+          <button id="toggle" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path id="play" d="M5.5 4.5a1.9 1.9 0 0 1 2.9-1.6l12 7.5a1.9 1.9 0 0 1 0 3.2l-12 7.5a1.9 1.9 0 0 1-2.9-1.6z"/>
+              <path id="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+            </svg>
+            <span id="action">Start tracking</span>
+          </button>
+          <button id="reset" type="button" aria-label="Reset trip" title="Reset trip" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.2 10A9 9 0 1 1 5 18M3.2 4.8V10h5.2"/>
+            </svg>
+          </button>
+        </div>
+        <div id="notice">
+          <button id="about" type="button" aria-label="How it works" aria-haspopup="dialog" aria-describedby="message">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.25"/>
+              <path d="M12 11v5"/><circle cx="12" cy="7.8" r="1.15" stroke="none" fill="currentColor"/>
+            </svg>
+            <span id="message" role="status">This page never uploads your location</span>
+          </button>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="info-title" id="info">
+      <div class="dialog-head">
+        <h2 id="info-title">How it works</h2>
+        <button id="close-info" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p>Tap <strong>Start tracking</strong> and allow precise location. Keep the page visible. Tap <strong>km/h</strong> or <strong>mph</strong> at the top to switch units.</p>
+      <h3>Reading the dial</h3>
+      <p><strong>Live</strong> uses your device’s speed. <strong>Estimated</strong> uses recent positions and may lag. A dash means there’s no current reading. The scale expands with your top speed. Red ticks mark the upper end of the scale.</p>
+      <p>Time starts with the first usable location. It keeps running through signal loss. Distance only counts between reliable readings.</p>
+      <h3>Location and privacy</h3>
+      <p>Pausing or switching apps stops location updates. Tap <strong>Resume</strong> to continue. The page never uploads coordinates. Resetting, reloading or leaving clears your trip.</p>
+      <small>Speedometer <span id="version"></span></small>
+    </dialog>
+    <dialog aria-labelledby="reset-title" id="confirm">
+      <h2 id="reset-title">Reset trip?</h2>
+      <p>This clears your distance, duration and top speed.</p>
+      <form method="dialog">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="reset">Reset trip</button>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
